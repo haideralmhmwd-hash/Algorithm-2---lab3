@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>التقطيع وجداول التجزئة - خوارزميات 2</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #1a2a6c);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            border: 2px solid #2c3e50;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .lecture-info {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            margin-top: 20px;
+            padding: 15px;
+            background: #eef2f7;
+            border-radius: 10px;
+        }
+        
+        .info-card {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px;
+            flex: 1;
+            min-width: 200px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid #3498db;
+        }
+        
+        .section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            border: 2px solid #2c3e50;
+        }
+        
+        .section-title {
+            color: #2980b9;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-title i {
+            margin-left: 10px;
+            color: #e74c3c;
+        }
+        
+        .explanation-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border-left: 4px solid #9b59b6;
+        }
+        
+        .algorithm-steps {
+            background: #eef2f7;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #9b59b6;
+        }
+        
+        .step {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed #ccc;
+        }
+        
+        .step:last-child {
+            border-bottom: none;
+        }
+        
+        .step-number {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            background: #3498db;
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            margin-left: 10px;
+        }
+        
+        .code-block {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            direction: ltr;
+            text-align: left;
+        }
+        
+        .code-comment {
+            color: #95a5a6;
+        }
+        
+        .code-keyword {
+            color: #3498db;
+        }
+        
+        .code-function {
+            color: #9b59b6;
+        }
+        
+        .code-variable {
+            color: #2ecc71;
+        }
+        
+        .code-string {
+            color: #e74c3c;
+        }
+        
+        .operations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .operation-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border-top: 4px solid #3498db;
+            transition: transform 0.3s ease;
+        }
+        
+        .operation-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .operation-title {
+            color: #2980b9;
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .operation-title i {
+            margin-left: 10px;
+            color: #e74c3c;
+        }
+        
+        .example-output {
+            background: #f8f9fa;
+            border-left: 4px solid #2ecc71;
+            padding: 15px;
+            border-radius: 0 10px 10px 0;
+            margin: 15px 0;
+        }
+        
+        .comparison {
+            display: flex;
+            flex-wrap: wrap;
+            margin: 20px 0;
+            gap: 20px;
+        }
+        
+        .comparison-item {
+            flex: 1;
+            min-width: 300px;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .comparison-title {
+            text-align: center;
+            color: #2980b9;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 20px;
+            color: white;
+            font-size: 1.1rem;
+        }
+        
+        .hash-table {
+            display: flex;
+            flex-direction: column;
+            margin: 20px 0;
+        }
+        
+        .hash-row {
+            display: flex;
+            margin: 5px 0;
+        }
+        
+        .hash-index {
+            width: 60px;
+            background: #3498db;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            border-radius: 5px 0 0 5px;
+        }
+        
+        .hash-value {
+            flex: 1;
+            background: white;
+            padding: 10px;
+            border-radius: 0 5px 5px 0;
+            min-height: 40px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+        }
+        
+        .hash-collision {
+            background: #e74c3c;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            margin-left: 5px;
+        }
+        
+        .warning-box {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 25px 0;
+            text-align: center;
+            font-weight: bold;
+            font-family: 'Arial', sans-serif;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .warning-box h3 {
+            color: #856404;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+        
+        .warning-box p {
+            color: #333;
+            line-height: 1.8;
+        }
+        
+        .team-name {
+            color: #d35400;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        .algorithm-analysis {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border-left: 4px solid #8e44ad;
+        }
+        
+        .complexity-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        
+        .complexity-table th, .complexity-table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+        }
+        
+        .complexity-table th {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .complexity-table tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        
+        .hashing-method {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            border-left: 4px solid #9b59b6;
+        }
+        
+        .formula {
+            background: #eef2f7;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            font-family: monospace;
+            font-size: 1.2rem;
+            text-align: center;
+        }
+        
+        .method-example {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+        
+        .visual-container {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        
+        .hash-animation {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 30px 0;
+        }
+        
+        .animation-controls {
+            margin: 20px 0;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .animation-btn {
+            padding: 10px 20px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        
+        .animation-btn:hover {
+            background: #2980b9;
+        }
+        
+        .animation-btn:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+        }
+        
+        .status-container {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background-color: #f0f0f0;
+            border-radius: 10px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2ecc71, #3498db);
+            transition: width 0.5s ease;
+        }
+        
+        .current-step {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 5px;
+            padding: 10px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        
+        @media (max-width: 768px) {
+            .lecture-info, .comparison {
+                flex-direction: column;
+            }
+            
+            .section {
+                padding: 20px;
+            }
+        }
+        
+        .key-highlight {
+            background-color: #ffeaa7;
+            padding: 3px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        
+        .cell-highlight {
+            animation: highlight 1s ease;
+        }
+        
+        @keyframes highlight {
+            0% { background-color: #ffeaa7; }
+            100% { background-color: white; }
+        }
+        
+        .example-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        .example-table th, .example-table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+        
+        .example-table th {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .example-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        .important-note {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 5px 5px 0;
+        }
+        
+        .method-steps {
+            margin-left: 20px;
+            padding: 10px;
+        }
+        
+        .method-steps li {
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-search"></i> المحاضرة 3: البحث باستخدام جداول التقطيع</h1>
+            <p>جامعة حمص - كلية الهندسة المعلوماتية - السنة الثانية</p>
+            
+            <div class="lecture-info">
+                <div class="info-card">
+                    <h3><i class="fas fa-user"></i> المحاضر</h3>
+                    <p>فريق Pixel Team</p>
+                </div>
+                <div class="info-card">
+                    <h3><i class="fas fa-book"></i> المادة</h3>
+                    <p>الخوارزميات وبنى المعطيات 2</p>
+                </div>
+                <div class="info-card">
+                    <h3><i class="fas fa-code"></i> النوع</h3>
+                    <p>خوارزميات البحث المتقدمة</p>
+                </div>
+            </div>
+            
+            <div class="warning-box">
+                <h3><i class="fas fa-exclamation-triangle"></i> تنويه هام</h3>
+                <p>
+                    هذا العمل هو جهد طلابي من <span class="team-name">فريق Pixel Team</span> يهدف إلى تسهيل فهم خوارزميات البحث باستخدام التقطيع. 
+                    هذا العمل لا يُغني عن حضور المحاضرات أو الدراسة من المصادر الرسمية، بل هو أداة مساعدة للفهم والتطبيق العملي.
+                    يُرجى الرجوع إلى المصادر الأكاديمية والمحاضرات الرسمية للحصول على المعلومات الدقيقة والكاملة.
+                </p>
+            </div>
+        </header>
+        
+        <!-- مقدمة عن البحث بالتقطيع -->
+        <section class="section">
+            <h2 class="section-title"><i class="fas fa-info-circle"></i> مقدمة عن البحث باستخدام التقطيع</h2>
+            
+            <div class="explanation-box">
+                <p>التقطيع (Hashing) هو تقنية بحث تهدف للوصول إلى البيانات المطلوبة باختبار واحد فقط، مما يجعل تعقيد البحث O(1) في أفضل الحالات. تعتمد هذه التقنية على تحويل مفتاح البحث إلى عنوان مباشر في بنية البيانات.</p>
+                
+                <h3><i class="fas fa-lightbulb"></i> المزايا والعيوب:</h3>
+                <div class="comparison">
+                    <div class="comparison-item">
+                        <h3 class="comparison-title">المزايا</h3>
+                        <ul>
+                            <li>سرعة بحث فائقة (O(1) في الحالة المثالية)</li>
+                            <li>كفاءة عالية مع مجموعات البيانات الكبيرة</li>
+                            <li>تطبيقات واسعة في قواعد البيانات وأنظمة الملفات</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="comparison-item">
+                        <h3 class="comparison-title">العيوب</h3>
+                        <ul>
+                            <li>استهلاك ذاكرة أكبر بسبب الحجز الزائد</li>
+                            <li>احتمالية حدوث التصادمات (Collisions)</li>
+                            <li>أداء غير مثالي عند امتلاء الجدول</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="important-note">
+                    <h3><i class="fas fa-exclamation-circle"></i> مثال توضيحي:</h3>
+                    <p>لنفترض أن لدينا 50 طالبًا، وكل طالب له رقم جامعي مكون من 4 خانات (من 0000 إلى 9999). إذا استخدمنا جدول تقطيع بحجم 10000 عنصر، فسيكون لدينا 9950 عنصرًا فارغًا، مما يعني هدرًا كبيرًا في الذاكرة. لذلك نستخدم طرق تقطيع ذكية لتقليل الحجم مع معالجة التصادمات.</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- المفاهيم الأساسية -->
+        <section class="section">
+            <h2 class="section-title"><i class="fas fa-book"></i> المفاهيم الأساسية</h2>
+            
+            <div class="operations-grid">
+                <div class="operation-card">
+                    <h3 class="operation-title"><i class="fas fa-home"></i> العنوان الأساسي (Home Address)</h3>
+                    <p>أول عنوان ناتج عن تطبيق دالة التقطيع على المفتاح</p>
+                </div>
+                
+                <div class="operation-card">
+                    <h3 class="operation-title"><i class="fas fa-search"></i> الفحص (Probe)</h3>
+                    <p>عملية التحقق من محتوى خلية في جدول التقطيع</p>
+                </div>
+                
+                <div class="operation-card">
+                    <h3 class="operation-title"><i class="fas fa-car-crash"></i> التصادم (Collision)</h3>
+                    <p>حدوث تطابق في العناوين لمفاتيح مختلفة</p>
+                    <div class="example-output">
+                        <p><strong>مثال:</strong> key1 → hash(key1) = 5, key2 → hash(key2) = 5</p>
+                    </div>
+                </div>
+                
+                <div class="operation-card">
+                    <h3 class="operation-title"><i class="fas fa-users"></i> المرادفات (Synonyms)</h3>
+                    <p>مفاتيح مختلفة تعطي نفس العنوان الأساسي</p>
+                </div>
+                
+                <div class="operation-card">
+                    <h3 class="operation-title"><i class="fas fa-hashtag"></i> التقطيع المزدوج (Double Hashing)</h3>
+                    <p>استخدام دالتين للتقطيع لتقليل التصادمات</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- طرق التقطيع -->
+        <section class="section">
+            <h2 class="section-title"><i class="fas fa-key"></i> طرق التقطيع</h2>
+            
+            <!-- الطريقة المباشرة -->
+            <div class="hashing-method">
+                <h3><i class="fas fa-arrow-right"></i> 1. الطريقة المباشرة</h3>
+                <p>يكون المفتاح هو العنوان نفسه دون أي معالجة حسابية</p>
+                <div class="formula">address = key</div>
+                <div class="method-example">
+                    <p><strong>مثال:</strong> تخزين بيانات الموظفين بأرقامهم (001, 002, 003)</p>
+                    <div class="hash-table">
+                        <div class="hash-row">
+                            <div class="hash-index">000</div>
+                            <div class="hash-value">غير مستخدم</div>
+                        </div>
+                        <div class="hash-row">
+                            <div class="hash-index">001</div>
+                            <div class="hash-value">Harry Lee</div>
+                        </div>
+                        <div class="hash-row">
+                            <div class="hash-index">002</div>
+                            <div class="hash-value">Sarah Trapp</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="important-note">
+                    <h3><i class="fas fa-exclamation-circle"></i> ملاحظة:</h3>
+                    <p>تستخدم هذه الطريقة فقط عندما يكون نطاق المفاتيح صغيرًا ومحددًا مسبقًا، مثل أيام الشهر أو أرقام الموظفين المتتالية.</p>
+                </div>
+            </div>
+            
+            <!-- طريقة الطرح -->
+            <div class="hashing-method">
+                <h3><i class="fas fa-minus"></i> 2. طريقة الطرح</h3>
+                <p>طرح قيمة ثابتة من المفتاح للحصول على العنوان</p>
+                <div class="formula">address = key - const</div>
+                <div class="method-example">
+                    <p><strong>مثال:</strong> const = 1000, key = 1032</p>
+                    <div class="formula">address = 1032 - 1000 = 32</div>
+                    <p><strong>مثال آخر:</strong> key = 1100 → address = 1100 - 1000 = 100</p>
+                </div>
+                <div class="important-note">
+                    <h3><i class="fas fa-exclamation-circle"></i> ملاحظة:</h3>
+                    <p>تستخدم هذه الطريقة عندما تكون المفاتيح متتالية ولكنها لا تبدأ من الصفر، مثل أرقام الموظفين من 1001 إلى 1100.</p>
+                </div>
+            </div>
+            
+            <!-- طريقة باقي القسمة -->
+            <div class="hashing-method">
+                <h3><i class="fas fa-divide"></i> 3. طريقة باقي القسمة</h3>
+                <p>العنوان هو باقي قسمة المفتاح على حجم الجدول</p>
+                <div class="formula">address = key mod table_size</div>
+                <div class="method-example">
+                    <p><strong>مثال:</strong> حجم الجدول = 307, key = 121267</p>
+                    <div class="formula">address = 121267 mod 307 = 41</div>
+                    <p><i class="fas fa-lightbulb"></i> يفضل أن يكون حجم الجدول عدد أولي لتقليل التصادمات</p>
+                </div>
+                <div class="important-note">
+                    <h3><i class="fas fa-exclamation-circle"></i> مثال عملي:</h3>
+                    <p>لدينا 225 موظفًا، نريد تحديد حجم الجدول المناسب. بما أنه يفضل استهلاك 75% من الجدول، نحتاج جدول بحجم 300. لكن الأفضل اختيار عدد أولي مثل 307.</p>
+                </div>
+            </div>
+            
+            <!-- طريقة استخراج الأرقام -->
+            <div class="hashing-method">
+                <h3><i class="fas fa-sort-numeric-up"></i> 4. طريقة استخراج الأرقام</h3>
+                <p>استخراج أرقام محددة من المفتاح لتشكيل العنوان</p>
+                <div class="method-example">
+                    <p><strong>مثال:</strong> key = 379452, الخانات: 1, 3, 4 (من اليسار)</p>
+                    <div class="formula">address = 3 (من الفهرس 1), 9 (من الفهرس 3), 4 (من الفهرس 4) = 394</div>
+                    <p><strong>مثال آخر:</strong> key = 161204 → 1 (الأولى), 1 (الثالثة), 2 (الرابعة) = 112</p>
+                </div>
+                <div class="important-note">
+                    <h3><i class="fas fa-exclamation-circle"></i> كيفية تحديد حجم الجدول:</h3>
+                    <ul>
+                        <li>عدد المفاتيح بالمئات: حجم الجدول 1000، واستخراج 3 خانات</li>
+                        <li>عدد المفاتيح بالعشرات: حجم الجدول 100، واستخراج 2 خانات</li>
+                        <li>عدد المفاتيح بالآلاف: حجم الجدول 10000، واستخراج 4 خانات</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- طريقة العلوي -->
+            <div class="hashing-method">
+                <h3><i class="fas fa-layer-group"></i> 5. طريقة العلوي (Fold-Shift)</h3>
+                <p>تقسيم المفتاح إلى أقسام وجمعها مع تجاهل الخانة الزائدة</p>
+                <div class="method-example">
+                    <p><strong>مثال:</strong> key = 123456789</p>
+                    <div class="formula">123 + 456 + 789 = 1368 → address = 368</div>
+                    <p><strong>مثال آخر:</strong> key = 212032124 → 212 + 032 + 124 = 368 (تصادم مع المثال السابق)</p>
+                </div>
+                <div class="important-note">
+                    <h3><i class="fas fa-exclamation-circle"></i> كيفية تحديد حجم الجدول:</h3>
+                    <ul>
+                        <li>عدد المفاتيح بالمئات: حجم الجدول 1000، وطول كل قسم 3 خانات</li>
+                        <li>عدد المفاتيح بالعشرات: حجم الجدول 100، وطول كل قسم 2 خانات</li>
+                        <li>عدد المفاتيح بالآلاف: حجم الجدول 10000، وطول كل قسم 4 خانات</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- طريقة الدوران -->
+            <div class="hashing-method">
+                <h3><i class="fas fa-sync-alt"></i> 6. طريقة الدوران</h3>
+                <p>تدوير المفتاح قبل تطبيق طريقة التقطيع لتجنب التصادمات</p>
+                <div class="method-example">
+                    <p><strong>مثال:</strong> key = 600101 → تدوير → 160010</p>
+                    <p>ثم تطبيق طريقة العلوي: 160 + 010 = 170</p>
+                    <table class="example-table">
+                        <tr>
+                            <th>المفتاح الأصلي</th>
+                            <th>بعد الدوران</th>
+                            <th>العنوان الناتج</th>
+                        </tr>
+                        <tr>
+                            <td>600101</td>
+                            <td>160010</td>
+                            <td>160 + 010 = 170</td>
+                        </tr>
+                        <tr>
+                            <td>600102</td>
+                            <td>260010</td>
+                            <td>260 + 010 = 270</td>
+                        </tr>
+                        <tr>
+                            <td>600103</td>
+                            <td>360010</td>
+                            <td>360 + 010 = 370</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="important-note">
+                    <h3><i class="fas fa-exclamation-circle"></i> أهمية الطريقة:</h3>
+                    <p>تستخدم هذه الطريقة عندما تكون المفاتيح متشابهة في نهايتها، حيث يمنع الدوران التصادمات التي قد تحدث إذا استخدمنا طريقة العلوي مباشرة.</p>
+                </div>
+            </div>
+            
+            <!-- التقطيع العشوائي الزائف -->
+            <div class="hashing-method">
+                <h3><i class="fas fa-random"></i> 7. التقطيع العشوائي الزائف</h3>
+                <p>استخدام توليد أرقام عشوائية زائفة تعتمد على المفتاح</p>
+                <div class="formula">address = (a × key + c) mod table_size</div>
+                <div class="method-example">
+                    <p><strong>مثال:</strong> a=17, c=7, table_size=307, key=121267</p>
+                    <div class="formula">(17 × 121267 + 7) mod 307 = 2061546 mod 307 = 41</div>
+                </div>
+                <div class="important-note">
+                    <h3><i class="fas fa-exclamation-circle"></i> ملاحظة:</h3>
+                    <p>يفضل اختيار a و c كأعداد أولية لضمان توزيع متجانس للعناوين وتقليل التصادمات.</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- معالجة التصادمات -->
+        <section class="section">
+            <h2 class="section-title"><i class="fas fa-car-crash"></i> معالجة التصادمات</h2>
+            
+            <div class="explanation-box">
+                <p>عند حدوث تصادم، يجب استخدام إحدى الطرق التالية لإيجاد عنوان بديل:</p>
+                
+                <div class="operations-grid">
+                    <div class="operation-card">
+                        <h3 class="operation-title"><i class="fas fa-search-plus"></i> الفحص الخطي</h3>
+                        <p>فحص الخلايا بشكل متسلسل بعد العنوان الأصلي</p>
+                        <div class="formula">address<sub>i</sub> = (hash(key) + i) mod size</div>
+                        <div class="method-steps">
+                            <ol>
+                                <li>فحص الخلية التالية مباشرة</li>
+                                <li>إذا كانت مشغولة، الانتقال للخلية التي تليها</li>
+                                <li>التكرار حتى إيجاد خلية فارغة</li>
+                            </ol>
+                        </div>
+                    </div>
+                    
+                    <div class="operation-card">
+                        <h3 class="operation-title"><i class="fas fa-search"></i> الفحص التربيعي</h3>
+                        <p>زيادة الخطوة بشكل تربيعي لتجنب التكتل</p>
+                        <div class="formula">address<sub>i</sub> = (hash(key) + i²) mod size</div>
+                        <div class="method-steps">
+                            <ol>
+                                <li>فحص الخلية على بعد 1<sup>2</sup></li>
+                                <li>ثم الخلية على بعد 2<sup>2</sup></li>
+                                <li>ثم الخلية على بعد 3<sup>2</sup></li>
+                            </ol>
+                        </div>
+                    </div>
+                    
+                    <div class="operation-card">
+                        <h3 class="operation-title"><i class="fas fa-hashtag"></i> التقطيع المزدوج</h3>
+                        <p>استخدام دالة تقطيع ثانية لحساب الخطوة</p>
+                        <div class="formula">address<sub>i</sub> = (h1(key) + i × h2(key)) mod size</div>
+                        <div class="method-steps">
+                            <ol>
+                                <li>حساب العنوان الأساسي باستخدام h1</li>
+                                <li>حساب خطوة التنقل باستخدام h2</li>
+                                <li>التنقل بخطوات متعددة من h2</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- محاكاة معالجة التصادمات -->
+            <div class="hash-animation">
+                <h3><i class="fas fa-play-circle"></i> محاكاة معالجة التصادمات</h3>
+                
+                <div class="current-step">
+                    <i class="fas fa-info-circle"></i>
+                    <span id="currentStep">الخطوة 1: الجدول فارغ</span>
+                </div>
+                
+                <div class="hash-table" id="collisionTable">
+                    <!-- سيتم إنشاء الجدول ديناميكياً -->
+                </div>
+                
+                <div class="animation-controls">
+                    <button class="animation-btn" id="prevBtn" disabled>
+                        <i class="fas fa-backward"></i> السابق
+                    </button>
+                    <button class="animation-btn" id="nextBtn">
+                        <i class="fas fa-forward"></i> التالي
+                    </button>
+                    <button class="animation-btn" id="resetBtn">
+                        <i class="fas fa-redo"></i> إعادة التشغيل
+                    </button>
+                    <button class="animation-btn" id="autoBtn">
+                        <i class="fas fa-play"></i> تشغيل تلقائي
+                    </button>
+                </div>
+                
+                <div class="status-container">
+                    <div id="stepCounter">الخطوة: 1/6</div>
+                    <div id="progressStatus">التقدم: 16%</div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressBar" style="width: 16%"></div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- المفاتيح النصية -->
+        <section class="section">
+            <h2 class="section-title"><i class="fas fa-font"></i> معالجة المفاتيح النصية</h2>
+            
+            <div class="explanation-box">
+                <p>لتحويل المفتاح النصي إلى قيمة رقمية للتقطيع:</p>
+                
+                <div class="step">
+                    <span class="step-number">1</span>
+                    تحويل كل حرف إلى قيمته في جدول ASCII
+                </div>
+                <div class="step">
+                    <span class="step-number">2</span>
+                    دمج القيم لتشكيل رقم واحد
+                </div>
+                <div class="step">
+                    <span class="step-number">3</span>
+                    تطبيق دالة التقطيع المناسبة على الرقم الناتج
+                </div>
+                
+                <div class="method-example">
+                    <p><strong>مثال:</strong> المفتاح "ABCD"</p>
+                    <div class="formula">A=65, B=66, C=67, D=68 → "65666768"</div>
+                    <div class="formula">ثم تطبيق دالة التقطيع على الرقم 65666768</div>
+                </div>
+                
+                <div class="code-block">
+                    <pre>
+<span class="code-comment">// دالة لتحويل مفتاح نصي إلى قيمة رقمية</span>
+<span class="code-keyword">function</span> <span class="code-function">stringToHash</span>(key) {
+    <span class="code-keyword">let</span> hashValue = <span class="code-number">0</span>;
+    <span class="code-keyword">for</span> (<span class="code-keyword">let</span> i = <span class="code-number">0</span>; i < key.length; i++) {
+        <span class="code-comment">// ضرب القيمة الحالية في 128 وإضافة قيمة الحرف الجديد</span>
+        hashValue = (hashValue * <span class="code-number">128</span> + key.charCodeAt(i)) % tableSize;
+    }
+    <span class="code-keyword">return</span> hashValue;
+}</pre>
+                </div>
+            </div>
+        </section>
+        
+        <!-- تحليل الأداء -->
+        <section class="section">
+            <h2 class="section-title"><i class="fas fa-chart-line"></i> تحليل أداء جداول التقطيع</h2>
+            
+            <div class="algorithm-analysis">
+                <h3><i class="fas fa-calculator"></i> عوامل التأثير على الأداء:</h3>
+                
+                <table class="complexity-table">
+                    <tr>
+                        <th>العامل</th>
+                        <th>التأثير</th>
+                        <th>الحلول</th>
+                    </tr>
+                    <tr>
+                        <td>عامل التحميل (Load Factor)</td>
+                        <td>زيادته تزيد التصادمات</td>
+                        <td>الحفاظ على عامل تحميل &lt; 0.75</td>
+                    </tr>
+                    <tr>
+                        <td>جودة دالة التقطيع</td>
+                        <td>الدالة السيئة تسبب تصادمات كثيرة</td>
+                        <td>استخدام دالة موزعة بشكل متجانس</td>
+                    </tr>
+                    <tr>
+                        <td>طريقة حل التصادمات</td>
+                        <td>الطريقة السيئة تسبب تكتل العناصر</td>
+                        <td>استخدام التقطيع المزدوج أو الفحص التربيعي</td>
+                    </tr>
+                </table>
+                
+                <div class="explanation-box">
+                    <h3><i class="fas fa-lightbulb"></i> عامل التحميل (Load Factor):</h3>
+                    <div class="formula">α = عدد العناصر / حجم الجدول</div>
+                    <p>يجب الحفاظ على α ≤ 0.75 لضمان أداء جيد. إذا تجاوزت هذه القيمة، يجب إعادة بناء الجدول بحجم أكبر.</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- أسئلة وأجوبة -->
+        <section class="section">
+            <h2 class="section-title"><i class="fas fa-question-circle"></i> أسئلة وأجوبة</h2>
+            
+            <div class="explanation-box">
+                <h3><i class="fas fa-question"></i> ما الفرق بين التصادم والمرادفات؟</h3>
+                <p>المرادفات هي مفاتيح مختلفة تعطي نفس العنوان الأساسي، بينما التصادم هو الحدث الذي يحدث عند محاولة تخزين مرادف في خلية مشغولة.</p>
+                
+                <h3><i class="fas fa-question"></i> لماذا نفضل حجم الجدول أن يكون عدد أولي؟</h3>
+                <p>لأن الأعداد الأولية تقلل من احتمالية التصادمات في طريقة باقي القسمة، حيث تضمان توزيعاً أكثر تجانساً للمفاتيح.</p>
+                
+                <h3><i class="fas fa-question"></i> ما هي أفضل طريقة لحل التصادمات؟</h3>
+                <p>لا توجد طريقة واحدة أفضل لجميع الحالات، لكن التقطيع المزدوج يعطي نتائج جيدة في معظم السيناريوهات حيث يقلل من ظاهرة التكتل.</p>
+                
+                <h3><i class="fas fa-question"></i> متى يجب إعادة بناء جدول التقطيع؟</h3>
+                <p>عندما يتجاوز عامل التحميل 0.75، حيث تبدأ الأداء في التدهور بشكل ملحوظ بسبب زيادة التصادمات.</p>
+                
+                <h3><i class="fas fa-question"></i> كيف نتعامل مع المفاتيح الطويلة جدًا؟</h3>
+                <p>يمكن استخدام طريقة استخراج الأرقام أو طريقة العلوي لتقليل حجم المفتاح قبل التقطيع، أو استخدام التقطيع العشوائي الزائف.</p>
+            </div>
+        </section>
+        
+        <footer>
+            <p>جامعة حمص - كلية الهندسة المعلوماتية | الخوارزميات وبنى المعطيات 2 | المحاضرة 3</p>
+            <p>إعداد: <span class="team-name">فريق Pixel Team</span></p>
+        </footer>
+    </div>
+
+    <script>
+        // بيانات المحاكاة المصححة
+        const simulationData = {
+            steps: [
+                {
+                    title: "الجدول فارغ",
+                    action: "البدء بمحاكاة جديدة",
+                    table: Array(7).fill(null),
+                    highlight: -1
+                },
+                {
+                    title: "إدخال العنصر 12",
+                    action: "hash(12) = 12 % 7 = 5",
+                    table: [null, null, null, null, null, {key: 12, value: "قيمة 12"}, null],
+                    highlight: 5
+                },
+                {
+                    title: "إدخال العنصر 53",
+                    action: "hash(53) = 53 % 7 = 4",
+                    table: [null, null, null, null, {key: 53, value: "قيمة 53"}, {key: 12, value: "قيمة 12"}, null],
+                    highlight: 4
+                },
+                {
+                    title: "إدخال العنصر 5",
+                    action: "hash(5) = 5 % 7 = 5 (تصادم!)",
+                    table: [null, null, null, null, {key: 53, value: "قيمة 53"}, {key: 12, value: "قيمة 12"}, null],
+                    highlight: 5,
+                    collision: true
+                },
+                {
+                    title: "حل التصادم للعنصر 5",
+                    action: "فحص الخطوة 1: (5 + 1) % 7 = 6 (فارغ)",
+                    table: [null, null, null, null, {key: 53, value: "قيمة 53"}, {key: 12, value: "قيمة 12"}, {key: 5, value: "قيمة 5"}],
+                    highlight: 6
+                },
+                {
+                    title: "إدخال العنصر 15",
+                    action: "hash(15) = 15 % 7 = 1",
+                    table: [null, {key: 15, value: "قيمة 15"}, null, null, {key: 53, value: "قيمة 53"}, {key: 12, value: "قيمة 12"}, {key: 5, value: "قيمة 5"}],
+                    highlight: 1
+                },
+                {
+                    title: "إدخال العنصر 23",
+                    action: "hash(23) = 23 % 7 = 2",
+                    table: [null, {key: 15, value: "قيمة 15"}, {key: 23, value: "قيمة 23"}, null, {key: 53, value: "قيمة 53"}, {key: 12, value: "قيمة 12"}, {key: 5, value: "قيمة 5"}],
+                    highlight: 2
+                }
+            ],
+            currentStep: 0
+        };
+
+        // عناصر DOM
+        const collisionTable = document.getElementById('collisionTable');
+        const currentStepElement = document.getElementById('currentStep');
+        const stepCounter = document.getElementById('stepCounter');
+        const progressStatus = document.getElementById('progressStatus');
+        const progressBar = document.getElementById('progressBar');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const autoBtn = document.getElementById('autoBtn');
+        
+        // تهيئة الجدول
+        function initTable() {
+            collisionTable.innerHTML = '';
+            for (let i = 0; i < 7; i++) {
+                const row = document.createElement('div');
+                row.className = 'hash-row';
+                
+                const index = document.createElement('div');
+                index.className = 'hash-index';
+                index.textContent = i;
+                
+                const value = document.createElement('div');
+                value.className = 'hash-value';
+                value.id = `cell-${i}`;
+                
+                row.appendChild(index);
+                row.appendChild(value);
+                collisionTable.appendChild(row);
+            }
+        }
+        
+        // تحديث الجدول بناءً على الخطوة الحالية
+        function updateTable() {
+            const step = simulationData.steps[simulationData.currentStep];
+            
+            // تحديث نص الخطوة الحالية
+            currentStepElement.textContent = `الخطوة ${simulationData.currentStep + 1}: ${step.title} - ${step.action}`;
+            stepCounter.textContent = `الخطوة: ${simulationData.currentStep + 1}/${simulationData.steps.length}`;
+            
+            // تحديث شريط التقدم
+            const progress = Math.round((simulationData.currentStep + 1) / simulationData.steps.length * 100);
+            progressStatus.textContent = `التقدم: ${progress}%`;
+            progressBar.style.width = `${progress}%`;
+            
+            // تحديث الجدول
+            for (let i = 0; i < 7; i++) {
+                const cell = document.getElementById(`cell-${i}`);
+                cell.innerHTML = '';
+                cell.classList.remove('cell-highlight');
+                
+                if (step.table[i]) {
+                    cell.textContent = `${step.table[i].key} (${step.table[i].value})`;
+                }
+                
+                // تمييز الخلية إذا كانت في الخطوة الحالية
+                if (i === step.highlight) {
+                    cell.classList.add('cell-highlight');
+                    
+                    if (step.collision) {
+                        const collisionSpan = document.createElement('span');
+                        collisionSpan.className = 'hash-collision';
+                        collisionSpan.textContent = 'تصادم!';
+                        cell.appendChild(collisionSpan);
+                    }
+                }
+            }
+            
+            // تحديث حالة الأزرار
+            prevBtn.disabled = simulationData.currentStep === 0;
+            nextBtn.disabled = simulationData.currentStep === simulationData.steps.length - 1;
+        }
+        
+        // الانتقال إلى الخطوة التالية
+        function nextStep() {
+            if (simulationData.currentStep < simulationData.steps.length - 1) {
+                simulationData.currentStep++;
+                updateTable();
+            }
+        }
+        
+        // الانتقال إلى الخطوة السابقة
+        function prevStep() {
+            if (simulationData.currentStep > 0) {
+                simulationData.currentStep--;
+                updateTable();
+            }
+        }
+        
+        // إعادة التشغيل
+        function resetSimulation() {
+            simulationData.currentStep = 0;
+            updateTable();
+            clearInterval(autoPlayInterval);
+            autoPlayInterval = null;
+            autoBtn.innerHTML = '<i class="fas fa-play"></i> تشغيل تلقائي';
+        }
+        
+        // التشغيل التلقائي
+        let autoPlayInterval;
+        function autoPlay() {
+            if (autoPlayInterval) {
+                clearInterval(autoPlayInterval);
+                autoPlayInterval = null;
+                autoBtn.innerHTML = '<i class="fas fa-play"></i> تشغيل تلقائي';
+            } else {
+                resetSimulation();
+                autoPlayInterval = setInterval(() => {
+                    if (simulationData.currentStep < simulationData.steps.length - 1) {
+                        nextStep();
+                    } else {
+                        clearInterval(autoPlayInterval);
+                        autoPlayInterval = null;
+                        autoBtn.innerHTML = '<i class="fas fa-play"></i> تشغيل تلقائي';
+                    }
+                }, 1500);
+                autoBtn.innerHTML = '<i class="fas fa-pause"></i> إيقاف';
+            }
+        }
+        
+        // تعيين معالجي الأحداث
+        nextBtn.addEventListener('click', nextStep);
+        prevBtn.addEventListener('click', prevStep);
+        resetBtn.addEventListener('click', resetSimulation);
+        autoBtn.addEventListener('click', autoPlay);
+        
+        // تهيئة المحاكاة عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            initTable();
+            updateTable();
+        });
+    </script>
+</body>
+</html>
